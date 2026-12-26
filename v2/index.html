@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>MeteoAle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Il meteo di famiglia davanti ai monti veri: che cosa fare, quando copri il vetro dell'auto, quando piove.">
+<meta name="theme-color" content="#2A69B2">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MeteoAle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="stylesheet" href="stile.css">
+<script>
+/* telefoni troppo vecchi per questa versione (prima di iOS 15.4): si apre quella precedente, che va anche lì */
+if (!window.HTMLDialogElement || !window.ResizeObserver || !window.IntersectionObserver || !("noModule" in document.createElement("script"))) location.replace("../");
+/* prima di disegnare: tema e grandezza del testo, così la pagina non lampeggia */
+(function (d) { var i = {}; try { i = JSON.parse(localStorage.getItem("meteo.v2.imp")) || {}; } catch (e) {} var t = i.tema || "auto", h = new Date().getHours();
+  d.dataset.tema = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches || h < 7 || h > 17 ? "scuro" : "chiaro") : t;
+  /* Quanto testo ci sta su una riga: conta il "testo grande" dell'app e la grandezza scelta nelle impostazioni del telefono.
+     L'impaginazione cambia a gradini (s1, s2, s3); oltre l'ultimo il testo non cresce più, perché le righe si romperebbero.
+     "coricato": schermo largo e basso (telefono in orizzontale, o pieghevole aperto): le parole vanno in una fascia in alto e sotto ci sono i monti. */
+  window.grandezza = function (grande) {
+    d.style.fontSize = ""; var w = d.clientWidth || innerWidth, h = innerHeight, b = parseFloat(getComputedStyle(d).fontSize) || 17, cor = w > h * 1.25 && (h < 480 || (h < 700 && w < b * 56)), p = Math.min(b * (grande ? 1.2 : 1), w / 16.6, cor ? h / 17 : 1e3), r = w / p;
+    if (Math.abs(p - b) > .05) d.style.fontSize = p.toFixed(2) + "px";
+    d.classList.toggle("s1", r < 22); d.classList.toggle("s2", r < 19.8); d.classList.toggle("s3", r < 17.7); d.classList.toggle("coricato", cor); d.classList.toggle("medio", !cor && r >= 36 && r < 56); d.classList.toggle("ampio", !cor && r >= 56);
+  };
+  window.grandezza(i.grande); try { if (!JSON.parse(localStorage.getItem("meteo.luoghi")).length) throw 0; } catch (e) { d.classList.add("vuota"); } })(document.documentElement);
+</script>
+</head>
+<body>
+<a class="salta" href="#fare">Vai a cosa fare</a>
+<main>
+  <section id="scena" aria-label="Il tempo e il panorama">
+    <img id="istante" alt="" hidden>
+    <canvas id="monti" aria-hidden="true"></canvas>
+    <div id="cime"></div>
+    <header>
+      <button id="luogo" type="button" aria-haspopup="dialog"><span id="luogo-n">MeteoAle</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.4l5 5 5-5"/></svg></button>
+      <button id="ingranaggio" type="button" aria-label="Impostazioni" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.7" cy="7" r="2.6"/><circle cx="8.2" cy="17" r="2.6"/></svg></button>
+    </header>
+    <div id="detto">
+      <p id="quando"></p>
+      <div id="numeri" hidden><span id="gradi"></span><p id="lato"></p></div>
+      <h1 id="frase"></h1>
+      <button id="scegli" type="button" class="bottone">Scegli il paese</button>
+    </div>
+    <button id="torna" type="button" aria-label="Torna ad adesso" hidden>Adesso</button>
+    <button id="vista" type="button" aria-label="Torna alla vista iniziale" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5L4.5 8.5l4 4M5 8.5h9a5 5 0 0 1 0 10H8"/></svg></button>
+    <p id="avviso" role="status" hidden></p>
+  </section>
+  <div id="nastro" class="nastro" tabindex="0" role="slider" aria-label="Scorri le prossime ore e i prossimi giorni"></div>
+  <div id="pagina">
+    <section id="fare" aria-labelledby="t-fare"><h2 id="t-fare">Cosa fare</h2><div class="corpo"></div></section>
+    <section id="pioggia" aria-labelledby="t-pioggia"><h2 id="t-pioggia">Pioggia</h2><div class="corpo"></div><div id="radar"></div></section>
+    <section id="giorni" aria-labelledby="t-giorni"><h2 id="t-giorni">Prossimi giorni</h2><div class="corpo"></div></section>
+    <section id="montagna" aria-labelledby="t-montagna"><h2 id="t-montagna">In montagna</h2><div class="corpo"></div></section>
+    <section id="astri" aria-labelledby="t-astri"><h2 id="t-astri">Sole e luna</h2><div class="corpo"></div></section>
+    <section id="aria" aria-labelledby="t-aria"><h2 id="t-aria">Aria e vento</h2><div class="corpo"></div></section>
+  </div>
+  <footer id="piede"></footer>
+</main>
+<dialog id="foglio"><div class="foglio-in"><div class="testa"><h2></h2><button type="button" class="chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="corpo"></div></div></dialog>
+<noscript><p style="padding:6rem 1.5rem">Per vedere il meteo serve JavaScript attivo.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
